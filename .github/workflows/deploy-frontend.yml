@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'code/frontend/**'
+      - 'frontend/**'
   workflow_dispatch:
 
 jobs:
@@ -23,11 +23,11 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
-        working-directory: code/frontend
+        working-directory: frontend
 
       - name: Build
         run: npm run build
-        working-directory: code/frontend
+        working-directory: frontend
         env:
           VITE_API_URL: ${{ secrets.VITE_API_URL }}
 
@@ -37,5 +37,5 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CF_ACCOUNT_ID }}
           projectName: swisstrades-ch
-          directory: code/frontend/dist
+          directory: frontend/dist
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
