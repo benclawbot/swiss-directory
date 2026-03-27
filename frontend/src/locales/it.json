@@ -1,0 +1,120 @@
+{
+  "nav": {
+    "search": "Cerca",
+    "pricing": "Prezzi",
+    "dashboard": "Pannello",
+    "login": "Accedi",
+    "register": "Registrati"
+  },
+  "home": {
+    "hero_title": "Artigiani a Zurigo",
+    "hero_subtitle": "Riscaldamento, elettricisti, idraulici e altro, verificati.",
+    "cta": "Inizia la ricerca",
+    "featured_title": "Mestieri popolari",
+    "featured_subtitle": "Trova il professionista giusto vicino a te.",
+    "rating_count": "{{count}} recensioni"
+  },
+  "search": {
+    "placeholder": "Idraulica, elettricista, riscaldamento...",
+    "submit": "Cerca",
+    "results": "{{count}} risultati",
+    "no_results": "Nessun risultato trovato",
+    "filter": "Filtri",
+    "filter_canton": "Cantone",
+    "filter_language": "Lingue",
+    "filter_certification": "Certificazioni",
+    "filter_tier": "Livello",
+    "free": "Gratuito",
+    "premium": "Premium"
+  },
+  "listing": {
+    "premium": "Premium",
+    "verified": "Verificato",
+    "certifications": "Certificazioni",
+    "languages": "Lingue",
+    "contact": "Contatto",
+    "send_lead": "Invia richiesta",
+    "reviews": "Recensioni",
+    "write_review": "Scrivi una recensione",
+    "related": "Aziende simili",
+    "photos": "Foto",
+    "map": "Mappa",
+    "premium_only": "Solo Premium",
+    "free_tier": "Gratuito"
+  },
+  "lead": {
+    "name": "Nome",
+    "email": "E-mail",
+    "phone": "Telefono (opzionale)",
+    "project_type": "Tipo di progetto",
+    "message": "Messaggio",
+    "submit": "Invia richiesta",
+    "success": "Grazie! La tua richiesta è stata inviata.",
+    "consent_contact": "Accetto di essere contattato riguardo alla mia richiesta. (obbligatorio)",
+    "consent_marketing": "Desidero ricevere comunicazioni di marketing via e-mail. (facoltativo)",
+    "project_types": {
+      "new_installation": "Nuova installazione",
+      "repair": "Riparazione",
+      "maintenance": "Manutenzione",
+      "consultation": "Consulenza"
+    }
+  },
+  "review": {
+    "name": "Il tuo nome",
+    "rating": "Valutazione",
+    "text": "La tua recensione (min. 50 caratteri)",
+    "submit": "Invia recensione",
+    "verified": "Verificato",
+    "success": "Grazie per la tua recensione!",
+    "response": "Risposta dell'azienda",
+    "consent_publish": "Accetto che questa recensione venga pubblicata pubblicamente. (obbligatorio)"
+  },
+  "footer": {
+    "rights": "Tutti i diritti riservati.",
+    "privacy": "Privacy",
+    "terms": "CGV",
+    "impressum": "Note legali"
+  },
+  "auth": {
+    "login_title": "Accedi",
+    "register_title": "Crea un account",
+    "email": "E-mail",
+    "password": "Password",
+    "confirm_password": "Conferma password",
+    "submit": "Accedi",
+    "forgot_password": "Password dimenticata?",
+    "no_account": "Non hai un account?",
+    "has_account": "Hai già un account?"
+  },
+  "pricing": {
+    "title": "Prezzi",
+    "subtitle": "Scegli il pacchetto adatto alla tua azienda.",
+    "monthly": "/ mese",
+    "per_lead": "per lead",
+    "cta": "Inizia ora",
+    "current": "Piano attuale"
+  },
+  "dashboard": {
+    "views": "Visualizzazioni profilo",
+    "leads": "Richieste",
+    "rating": "Valutazione",
+    "this_month": "questo mese",
+    "recent_leads": "Richieste recenti",
+    "profile_editor": "Modifica profilo",
+    "subscription": "Abbonamento",
+    "upgrade": "Aggiorna",
+    "status_pending": "In attesa",
+    "status_sent": "Inviato",
+    "status_converted": "Convertito",
+    "status_closed": "Chiuso",
+    "consent_contact_short": "Contatto",
+    "consent_marketing_short": "Marketing"
+  },
+  "common": {
+    "loading": "Caricamento...",
+    "error": "Si è verificato un errore.",
+    "retry": "Riprova",
+    "show_more": "Mostra di più",
+    "show_less": "Mostra meno"
+  }
+}

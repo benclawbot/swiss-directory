@@ -1,0 +1,25 @@
+name = "swiss-directory-api"
+account_id = "8e234c2f51dafa5dc0c52ad99d110908"
+main = "src/index.ts"
+compatibility_date = "2024-03-26"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "swiss-directory"
+database_id = "9f815ccd-0676-41f8-80f4-a54e30370720"
+
+# Rate limiting KV namespace
+# Create via: wrangler kv:namespace create "rate-limit"
+[[kv_namespaces]]
+binding = "RATE_LIMIT"
+id = "93fbafa650544a5dafe0d4e9252e4e1b"
+
+[[r2_buckets]]
+binding = "IMAGES"
+bucket_name = "swiss-directory-media"
+
+[vars]
+ENVIRONMENT = "production"
+LOG_LEVEL = "INFO"
+AUTH_JWKS_URI = "https://auth.swisstrades.ch/.well-known/jwks.json"
