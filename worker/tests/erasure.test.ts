@@ -4,6 +4,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { Hono } from 'hono';
+import { withEnv } from './helpers/test-app';
 import listingRouter from '../src/routes/listing';
 import accountRouter from '../src/routes/account';
 import { jwtAuth } from '../src/middleware/auth';
@@ -58,19 +59,19 @@ function createMockDB(overrides: {
         bind: () => ({ run: () => ({ success: true }), first: () => null, all: () => ({ results: [] }) }),
       };
     }),
-  } as unknown as import('@cloudflare/workers-types').D1Database;
+  } as any;
 }
 
 // ---------------------------------------------------------------------------
 // Build apps
 // ---------------------------------------------------------------------------
-function buildListingApp(mockDB: import('@cloudflare/workers-types').D1Database) {
+function buildListingApp(mockDB: any) {
   const app = new Hono();
   app.route('/listings', listingRouter);
   return app;
 }
 
-function buildAccountApp(mockDB: import('@cloudflare/workers-types').D1Database) {
+function buildAccountApp(mockDB: any) {
   const app = new Hono();
   app.route('/account', accountRouter);
   return app;
@@ -102,7 +103,7 @@ describe('DELETE /listings/:id — Cascade Delete (nDSG Art. 4)', () => {
         }
         return { bind: () => ({ first: () => null, run: () => ({ success: true }) }) };
       }),
-    } as unknown as import('@cloudflare/workers-types').D1Database;
+    } as any;
 
     const app = buildListingApp(mockDB);
 
@@ -177,7 +178,7 @@ describe('DELETE /listings/:id — Cascade Delete (nDSG Art. 4)', () => {
         }
         return { bind: () => ({ first: () => null, run: () => ({ success: true }) }) };
       }),
-    } as unknown as import('@cloudflare/workers-types').D1Database;
+    } as any;
 
     const app = buildListingApp(mockDB);
     await app.request('/listings/listing-1', {

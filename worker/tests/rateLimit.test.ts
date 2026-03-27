@@ -4,6 +4,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { Hono } from 'hono';
+import { withEnv, resetGlobalKV } from './helpers/test-app';
 import { rateLimitMiddleware } from '../src/lib/rateLimit';
 
 // ---------------------------------------------------------------------------
@@ -16,7 +17,7 @@ interface KVEntry {
 
 function createMockKV(
   initial: Record<string, KVEntry | null> = {}
-): import('@cloudflare/workers-types').KVNamespace {
+): any {
   const store = new Map<string, KVEntry>(Object.entries(initial));
 
   return {
@@ -33,13 +34,13 @@ function createMockKV(
       const val = store.get(key) ?? null;
       return { value: val, metadata: null };
     }),
-  } as unknown as import('@cloudflare/workers-types').KVNamespace;
+  } as any;
 }
 
 // ---------------------------------------------------------------------------
 // Helper: build app with rate limit middleware
 // ---------------------------------------------------------------------------
-function buildRateLimitedApp(mockKV: import('@cloudflare/workers-types').KVNamespace) {
+function buildRateLimitedApp(mockKV: any) {
   const app = new Hono();
   app.use('*', async (c, next) => {
     // Inject KV into env
@@ -56,9 +57,9 @@ function buildRateLimitedApp(mockKV: import('@cloudflare/workers-types').KVNames
 // Rate Limit Tests
 // ---------------------------------------------------------------------------
 describe('Rate Limit Middleware', () => {
-  let mockKV: import('@cloudflare/workers-types').KVNamespace;
+  let mockKV: any;
 
-  beforeEach(() => {
+  beforeEach(() => { resetGlobalKV();
     mockKV = createMockKV();
   });
 
@@ -137,9 +138,9 @@ describe('Rate Limit Middleware', () => {
 // Lead Submission Rate Limit (stricter: 10/hour)
 // ---------------------------------------------------------------------------
 describe('Lead Submission Rate Limit (anti-spam)', () => {
-  let mockKV: import('@cloudflare/workers-types').KVNamespace;
+  let mockKV: any;
 
-  beforeEach(() => {
+  beforeEach(() => { resetGlobalKV();
     mockKV = createMockKV();
   });
 

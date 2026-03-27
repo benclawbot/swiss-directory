@@ -3,7 +3,7 @@ import { Hono } from 'hono';
 import type { Bindings } from '../lib/db';
 import {
   jsonResponse, errorResponse, parseIntParam,
-  parseJSON, uuid, nowISO, buildPaginatedResponse
+  parseJSON, uuid, nowISO, buildPaginatedResponse, generatePhotoUrls
 } from '../lib/db';
 import type { ListingQuery, ListingCreate } from '../types';
 
@@ -73,14 +73,21 @@ app.get('/', async (c) => {
     .bind(...bindings, pageSize, offset)
     .all<Record<string, unknown>>();
 
-  const items = rows.results?.map((row) => ({
-    ...row,
-    languages: parseJSON(row.languages as string | null, []),
-    certifications: parseJSON(row.certifications as string | null, []),
-    photos: parseJSON(row.photo_keys as string | null, []),
-    average_rating: parseFloat((row.average_rating as number)?.toFixed(1) ?? '0'),
-    is_active: row.status === 'active',
-  })) ?? [];
+  const items = rows.results?.map((row) => {
+    const desc = parseJSON(row.description as string | null, { de: null, fr: null, it: null });
+    const { de: description_de, fr: description_fr, it: description_it } = desc;
+    return {
+      ...row,
+      description_de,
+      description_fr,
+      description_it,
+      languages: parseJSON(row.languages as string | null, []),
+      certifications: parseJSON(row.certifications as string | null, []),
+      photos: generatePhotoUrls(parseJSON(row.photo_keys as string | null, []), c.env),
+      average_rating: parseFloat((row.average_rating as number)?.toFixed(1) ?? '0'),
+      is_active: row.status === 'active',
+    };
+  }) ?? [];
 
   return jsonResponse(buildPaginatedResponse(items, total, page, pageSize));
 });
@@ -137,12 +144,17 @@ app.post('/', async (c) => {
   }
 
   const listing = await DB.prepare('SELECT * FROM listings WHERE id = ?').bind(id).first();
+  const listingDesc = parseJSON(listing?.description as string | null, { de: null, fr: null, it: null });
+  const { de: description_de, fr: description_fr, it: description_it } = listingDesc;
   return jsonResponse(
     {
       ...listing,
+      description_de,
+      description_fr,
+      description_it,
       languages: parseJSON(listing?.languages as string | null, []),
       certifications: parseJSON(listing?.certifications as string | null, []),
-      photos: parseJSON(listing?.photo_keys as string | null, []),
+      photos: generatePhotoUrls(parseJSON(listing?.photo_keys as string | null, []), c.env),
     },
     201
   );

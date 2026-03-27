@@ -17,6 +17,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { Hono } from 'hono';
+import { withEnv } from './helpers/test-app';
 import listingsRouter from '../src/routes/listings';
 import leadsRouter from '../src/routes/leads';
 import reviewsRouter from '../src/routes/reviews';
@@ -119,7 +120,7 @@ describe('BUG-2 — Stripe Webhook Handler', () => {
           run: () => ({ success: true }),
         }),
       })),
-    } as unknown as import('@cloudflare/workers-types').D1Database;
+    } as any;
 
     const app = new Hono();
     app.route('/stripe/webhook', stripeRouter);
@@ -159,7 +160,7 @@ describe('BUG-2 — Stripe Webhook Handler', () => {
           run: () => { callCount++; return { success: true }; },
         }),
       })),
-    } as unknown as import('@cloudflare/workers-types').D1Database;
+    } as any;
 
     const app = new Hono();
     app.route('/stripe/webhook', stripeRouter);
@@ -195,7 +196,7 @@ describe('BUG-2 — Stripe Webhook Handler', () => {
       prepare: vi.fn(() => ({
         bind: () => ({ first: () => null, run: () => ({ success: true }) }),
       })),
-    } as unknown as import('@cloudflare/workers-types').D1Database;
+    } as any;
 
     const app = new Hono();
     app.route('/stripe/webhook', stripeRouter);
@@ -243,7 +244,7 @@ describe('BUG-3 — Stored XSS via JSON-LD (BusinessPage.tsx)', () => {
           }),
         };
       }),
-    } as unknown as import('@cloudflare/workers-types').D1Database;
+    } as any;
 
     const app = new Hono();
     app.route('/reviews', reviewsRouter);
@@ -288,7 +289,7 @@ describe('BUG-3 — Stored XSS via JSON-LD (BusinessPage.tsx)', () => {
           }),
         };
       }),
-    } as unknown as import('@cloudflare/workers-types').D1Database;
+    } as any;
 
     const app = new Hono();
     app.route('/reviews', reviewsRouter);
@@ -323,7 +324,7 @@ describe('BUG-4 — Rate Limiting', () => {
       put: vi.fn(async (key: string, value: string | object) => {
         store.set(key, typeof value === 'string' ? JSON.parse(value) : value as { count: number; resetAt: number });
       }),
-    } as unknown as import('@cloudflare/workers-types').KVNamespace;
+    } as any;
   }
 
   it('BUG-4: anonymous requests are rate limited (100/min)', async () => {
@@ -439,7 +440,7 @@ describe('BUG-5 — nDSG Rights (Erasure, Data Export, Consent)', () => {
         }
         return { bind: () => ({ first: () => null, run: () => ({ success: true }) }) };
       }),
-    } as unknown as import('@cloudflare/workers-types').D1Database;
+    } as any;
 
     const app = new Hono();
     app.route('/listings', listingRouter);
@@ -470,7 +471,7 @@ describe('BUG-5 — nDSG Rights (Erasure, Data Export, Consent)', () => {
         }
         return { bind: () => ({ run: () => ({ success: true }), first: () => null, all: () => ({ results: [] }) }) };
       }),
-    } as unknown as import('@cloudflare/workers-types').D1Database;
+    } as any;
 
     const app = new Hono();
     app.route('/leads', leadsRouter);
@@ -513,7 +514,7 @@ describe('BUG-5 — nDSG Rights (Erasure, Data Export, Consent)', () => {
         }
         return { bind: () => ({ run: () => ({ success: true }), first: () => null, all: () => ({ results: [] }) }) };
       }),
-    } as unknown as import('@cloudflare/workers-types').D1Database;
+    } as any;
 
     const app = new Hono();
     app.route('/leads', leadsRouter);

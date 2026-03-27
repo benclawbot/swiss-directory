@@ -51,6 +51,19 @@ export function nowISO(): string {
   return new Date().toISOString();
 }
 
+export function generatePhotoUrls(keys: string[], env: { IMAGES?: R2Bucket }): string[] {
+  if (!keys || keys.length === 0) return [];
+  return keys.map(key => {
+    try {
+      // createSignedUrl may not be in older workers-types versions
+      const url = (env.IMAGES as unknown as { createSignedUrl: (opts: { key: string; expiresIn: number }) => string }).createSignedUrl({ key, expiresIn: 300 });
+      return url;
+    } catch {
+      return key;
+    }
+  });
+}
+
 export function buildPaginatedResponse<T>(
   items: T[],
   total: number,

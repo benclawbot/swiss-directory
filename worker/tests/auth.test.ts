@@ -4,6 +4,7 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { Hono } from 'hono';
+import { withEnv } from './helpers/test-app';
 import { jwtAuth, optionalAuth, requireRole } from '../src/middleware/auth';
 import accountRouter from '../src/routes/account';
 
@@ -36,7 +37,7 @@ function createMockBindings(overrides: {
     },
     // Auth JWKS URI — mocked via global fetch intercept
     AUTH_JWKS_URI: 'https://auth.swisstrades.ch/.well-known/jwks.json',
-  } as unknown as import('@cloudflare/workers-types').D1Database & Record<string, string>;
+  } as any;
 }
 
 // ---------------------------------------------------------------------------
@@ -236,7 +237,7 @@ describe('Auth Routes — /api/auth/*', () => {
           run: () => ({ success: true }),
         }),
       })),
-    } as unknown as import('@cloudflare/workers-types').D1Database;
+    } as any;
     app.use('*', async (c, next) => {
       (c.env as Record<string, unknown>).DB = mockDB;
       await next();

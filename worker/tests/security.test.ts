@@ -5,6 +5,7 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 import { Hono } from 'hono';
+import { withEnv } from './helpers/test-app';
 import searchRouter from '../src/routes/search';
 import reviewsRouter from '../src/routes/reviews';
 import listingsRouter from '../src/routes/listings';
@@ -55,19 +56,19 @@ function createSecureMockDB(overrides: {
       }
       return { bind: () => ({ run: () => ({ success: true }), first: () => null, all: () => ({ results: [] }) }) };
     }),
-  } as unknown as import('@cloudflare/workers-types').D1Database;
+  } as any;
 }
 
 // ---------------------------------------------------------------------------
 // Helper: build search app
 // ---------------------------------------------------------------------------
-function buildSearchApp(mockDB: import('@cloudflare/workers-types').D1Database) {
+function buildSearchApp(mockDB: any) {
   const app = new Hono();
   app.route('/listings/search', searchRouter);
   return app;
 }
 
-function buildReviewsApp(mockDB: import('@cloudflare/workers-types').D1Database) {
+function buildReviewsApp(mockDB: any) {
   const app = new Hono();
   app.route('/reviews', reviewsRouter);
   return app;
@@ -202,7 +203,7 @@ describe('SEC-XSS — Stored XSS Prevention', () => {
         }
         return { bind: () => ({ run: () => ({ success: true }), first: () => null, all: () => ({ results: [] }) }) };
       }),
-    } as unknown as import('@cloudflare/workers-types').D1Database;
+    } as any;
 
     const app = buildReviewsApp(mockDB);
     const xssPayload = "<script>alert('xss')</script>";
@@ -240,7 +241,7 @@ describe('SEC-XSS — Stored XSS Prevention', () => {
         }
         return { bind: () => ({ run: () => ({ success: true }), first: () => null, all: () => ({ results: [] }) }) };
       }),
-    } as unknown as import('@cloudflare/workers-types').D1Database;
+    } as any;
 
     const app = buildReviewsApp(mockDB);
     const xssPayload = '<img src=x onerror="alert(1)">';
@@ -283,7 +284,7 @@ describe('SEC-XSS — Stored XSS Prevention', () => {
         }
         return { bind: () => ({ run: () => ({ success: true }), first: () => null, all: () => ({ results: [] }) }) };
       }),
-    } as unknown as import('@cloudflare/workers-types').D1Database;
+    } as any;
 
     const app = buildReviewsApp(mockDB);
     await app.request('/reviews', {

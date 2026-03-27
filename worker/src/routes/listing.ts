@@ -2,7 +2,7 @@
 import { Hono } from 'hono';
 import type { Bindings } from '../lib/db';
 import {
-  jsonResponse, errorResponse, parseJSON, nowISO
+  jsonResponse, errorResponse, parseJSON, nowISO, generatePhotoUrls
 } from '../lib/db';
 import type { ListingUpdate } from '../types';
 import { jwtAuth } from '../middleware/auth';
@@ -33,11 +33,17 @@ app.get('/:id', async (c) => {
     return errorResponse('Listing not found', 'NOT_FOUND', 404);
   }
 
+  const desc = parseJSON(row.description as string | null, { de: null, fr: null, it: null });
+  const { de: description_de, fr: description_fr, it: description_it } = desc;
+
   return jsonResponse({
     ...row,
+    description_de,
+    description_fr,
+    description_it,
     languages: parseJSON(row.languages as string | null, []),
     certifications: parseJSON(row.certifications as string | null, []),
-    photos: parseJSON(row.photo_keys as string | null, []),
+    photos: generatePhotoUrls(parseJSON(row.photo_keys as string | null, []), c.env),
     average_rating: parseFloat((row.average_rating as number)?.toFixed(1) ?? '0'),
     is_active: row.status === 'active',
   });
@@ -72,6 +78,12 @@ app.put('/:id', jwtAuth(), async (c) => {
   const fields: string[] = [];
   const values: (string | number | null)[] = [];
 
+  // Collect description fields to build JSON column
+  const descriptionUpdate: { de?: string | null; fr?: string | null; it?: string | null } = {};
+  if ('description_de' in body) descriptionUpdate.de = body.description_de ?? null;
+  if ('description_fr' in body) descriptionUpdate.fr = body.description_fr ?? null;
+  if ('description_it' in body) descriptionUpdate.it = body.description_it ?? null;
+
   const fieldMap: Record<string, { key: string; transform?: (v: unknown) => unknown }> = {
     business_name: { key: 'business_name' },
     trade_type: { key: 'trade_type' },
@@ -83,9 +95,6 @@ app.put('/:id', jwtAuth(), async (c) => {
     email: { key: 'email' },
     website: { key: 'website' },
     insurance_compatible: { key: 'insurance_compatible', transform: (v) => v == null ? null : v ? 1 : 0 },
-    description_de: { key: 'description_de' },
-    description_fr: { key: 'description_fr' },
-    description_it: { key: 'description_it' },
     tier: { key: 'tier' },
     languages: { key: 'languages', transform: (v) => JSON.stringify(v ?? []) },
     certifications: { key: 'certifications', transform: (v) => JSON.stringify(v ?? []) },
@@ -98,8 +107,16 @@ app.put('/:id', jwtAuth(), async (c) => {
     }
   }
 
-  if (fields.length === 0) {
+  if (fields.length === 0 && Object.keys(descriptionUpdate).length === 0) {
     return errorResponse('No fields to update', 'VALIDATION_ERROR', 400);
+  }
+
+  // If description fields provided, merge with existing description and update
+  if (Object.keys(descriptionUpdate).length > 0) {
+    const existingDesc = parseJSON(existing.description as string | null, { de: null, fr: null, it: null });
+    const mergedDesc = { ...existingDesc, ...descriptionUpdate };
+    fields.push('description = ?');
+    values.push(JSON.stringify(mergedDesc));
   }
 
   fields.push('updated_at = ?');
@@ -116,11 +133,16 @@ app.put('/:id', jwtAuth(), async (c) => {
   }
 
   const updated = await DB.prepare('SELECT * FROM listings WHERE id = ?').bind(id).first();
+  const updatedDesc = parseJSON(updated?.description as string | null, { de: null, fr: null, it: null });
+  const { de: description_de, fr: description_fr, it: description_it } = updatedDesc;
   return jsonResponse({
     ...updated,
+    description_de,
+    description_fr,
+    description_it,
     languages: parseJSON(updated?.languages as string | null, []),
     certifications: parseJSON(updated?.certifications as string | null, []),
-    photos: parseJSON(updated?.photo_keys as string | null, []),
+    photos: generatePhotoUrls(parseJSON(updated?.photo_keys as string | null, []), c.env),
   });
 });
 

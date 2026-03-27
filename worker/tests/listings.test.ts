@@ -4,6 +4,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { Hono } from 'hono';
+import { withEnv } from './helpers/test-app';
 import listingsRouter from '../src/routes/listings';
 import searchRouter from '../src/routes/search';
 
@@ -53,19 +54,19 @@ function createMockDB(overrides: Partial<{
       }
       return { bind: () => ({ first: () => null, all: () => ({ results: [] }), run: () => ({ success: true }) }) };
     }),
-  } as unknown as import('@cloudflare/workers-types').D1Database;
+  } as any;
 }
 
 // ---------------------------------------------------------------------------
 // Helper: build Hono app with listings router
 // ---------------------------------------------------------------------------
-function buildApp(mockDB: import('@cloudflare/workers-types').D1Database) {
+function buildApp(mockDB: any) {
   const app = new Hono();
   app.route('/listings', listingsRouter);
   return app;
 }
 
-function buildSearchApp(mockDB: import('@cloudflare/workers-types').D1Database) {
+function buildSearchApp(mockDB: any) {
   const app = new Hono();
   app.route('/listings/search', searchRouter);
   return app;

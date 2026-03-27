@@ -5,6 +5,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { Hono } from 'hono';
+import { withEnv } from './helpers/test-app';
 import stripeRouter from '../src/routes/stripe';
 
 // ---------------------------------------------------------------------------
@@ -40,14 +41,14 @@ function createMockDB(overrides: {
       }
       return { bind: () => ({ run: () => ({ success: true }), first: () => null }) };
     }),
-  } as unknown as import('@cloudflare/workers-types').D1Database;
+  } as any;
 }
 
 // ---------------------------------------------------------------------------
 // Helper: build app with stripe router
 // ---------------------------------------------------------------------------
 function buildStripeApp(
-  mockDB: import('@cloudflare/workers-types').D1Database,
+  mockDB: any,
   webhookSecret = 'whsec_test_secret'
 ) {
   const app = new Hono();
@@ -173,7 +174,7 @@ describe('POST /stripe/webhook — Stripe Webhook Handler', () => {
           }
           return { bind: () => ({ run: () => ({ success: true }), first: () => null }) };
         }),
-      } as unknown as import('@cloudflare/workers-types').D1Database;
+      } as any;
 
       const app = buildStripeApp(mockDB);
 
@@ -319,7 +320,7 @@ describe('POST /stripe/webhook — Stripe Webhook Handler', () => {
           }
           return { bind: () => ({ run: () => ({ success: true }), first: () => null }) };
         }),
-      } as unknown as import('@cloudflare/workers-types').D1Database;
+      } as any;
 
       const app = buildStripeApp(mockDB);
       const event = buildStripeEvent('unknown.event.type', 'evt_test_007', {});
@@ -362,7 +363,7 @@ describe('POST /stripe/webhook — Stripe Webhook Handler', () => {
           }
           return { bind: () => ({ run: () => ({ success: true }), first: () => null }) };
         }),
-      } as unknown as import('@cloudflare/workers-types').D1Database;
+      } as any;
 
       const app = buildStripeApp(mockDB);
       const event = buildStripeEvent('checkout.session.completed', 'evt_upgrade_1', { user_id: 'u1', listing_id: 'l1' });
@@ -403,7 +404,7 @@ describe('POST /stripe/webhook — Stripe Webhook Handler', () => {
           }
           return { bind: () => ({ run: () => ({ success: true }), first: () => null }) };
         }),
-      } as unknown as import('@cloudflare/workers-types').D1Database;
+      } as any;
 
       const app = buildStripeApp(mockDB);
       const event = buildStripeEvent(

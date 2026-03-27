@@ -4,6 +4,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { Hono } from 'hono';
+import { withEnv } from './helpers/test-app';
 import leadsRouter from '../src/routes/leads';
 import reviewsRouter from '../src/routes/reviews';
 
@@ -57,19 +58,19 @@ function createMockDB(overrides: {
         bind: () => ({ run: () => ({ success: true }), first: () => null, all: () => ({ results: [] }) }),
       };
     }),
-  } as unknown as import('@cloudflare/workers-types').D1Database;
+  } as any;
 }
 
 // ---------------------------------------------------------------------------
 // Helper: build Hono app with leads router
 // ---------------------------------------------------------------------------
-function buildLeadsApp(mockDB: import('@cloudflare/workers-types').D1Database) {
+function buildLeadsApp(mockDB: any) {
   const app = new Hono();
   app.route('/leads', leadsRouter);
   return app;
 }
 
-function buildReviewsApp(mockDB: import('@cloudflare/workers-types').D1Database) {
+function buildReviewsApp(mockDB: any) {
   const app = new Hono();
   app.route('/reviews', reviewsRouter);
   return app;
