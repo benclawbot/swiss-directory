@@ -101,7 +101,7 @@ export function BusinessPage() {
               } : undefined,
               priceRange: listing.tier === 'premium' ? '$$' : '$',
               areaServed: { '@type': 'State', name: DOMPurify.sanitize(`Kanton ${listing.canton}`) },
-            }), { USE_PROFILES: { JSON: true } }),
+            })),
           }}
         />
 
