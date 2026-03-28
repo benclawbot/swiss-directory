@@ -1,73 +1,66 @@
-# React + TypeScript + Vite
+# Swiss Directory — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + TypeScript + Vite app, deployed at **https://swisstrades-ch.pages.dev**
 
-Currently, two official plugins are available:
+## Pages
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Route | Page | Description |
+|-------|------|-------------|
+| `/` | Home | Hero, search bar, category cards |
+| `/search` | Search | Results list with filters (canton, trade, city) |
+| `/business/:id` | Business Detail | Full listing, reviews, lead form, Schema.org JSON-LD |
+| `/auth/login` | Login | Email + password |
+| `/auth/register` | Register | Business account signup |
+| `/dashboard` | Dashboard | Manage listings, leads, account |
+| `/pricing` | Pricing | Free vs. Premium tier comparison |
 
-## React Compiler
+## i18n
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+DE / FR / IT — language switcher in navbar, all content localized.
 
-## Expanding the ESLint configuration
+## Scripts
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev          # local dev
+npm run build        # production build
+npm run preview      # preview build
+npm run test:e2e     # Playwright E2E tests
+npx playwright install --with-deps  # install browsers
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## E2E Tests
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Tests are in `tests/e2e/`. Currently covers:
+- Search flow (with/without filters, empty results)
+- Listing detail (JSON-LD, no XSS in business name)
+- Lead form (consent checkboxes, marketing optional)
+- Review form (consent required)
+- Auth (login, register, password reset)
+- Language switching (DE/FR/IT)
+- Upload flow (presigned URL)
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## API Integration
+
+Frontend calls the Worker API at `https://swiss-directory-api.benclawbot.workers.dev`.
+
+API client: `src/lib/api.ts`
+
+```typescript
+import { api } from './lib/api';
+
+// All requests go through the typed API client
+const listings = await api.listings.search({ trade_type: 'hvac', canton: 'ZH' });
+const listing = await api.listings.get(id);
+const lead = await api.leads.submit({ listing_id, customer_name, ... });
 ```
+
+## Environment Variables
+
+```
+VITE_API_URL=https://swiss-directory-api.benclawbot.workers.dev
+```
+
+## Note
+
+Google Maps requires an API key — currently shows a placeholder static map. Set `VITE_GOOGLE_MAPS_KEY` in Pages environment variables to enable the interactive map.

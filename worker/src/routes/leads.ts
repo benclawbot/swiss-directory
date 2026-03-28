@@ -5,7 +5,6 @@ import {
   jsonResponse, errorResponse, parseIntParam,
   buildPaginatedResponse, uuid, nowISO
 } from '../lib/db';
-import { hashIP } from '../lib/crypto';
 import { jwtAuth } from '../middleware/auth';
 import type { JWTPayload } from '../types/auth';
 import type { LeadCreate } from '../types';
@@ -28,12 +27,12 @@ app.get('/', jwtAuth(), async (c) => {
 
   // Non-admin users only see leads for their own listings
   if (user.role !== 'admin') {
-    conditions.push('listing_id IN (SELECT id FROM listings WHERE owner_id = ?)');
+    conditions.push('business_id IN (SELECT id FROM listings WHERE owner_id = ?)');
     bindings.push(user.sub);
   }
 
   if (listing_id) {
-    conditions.push('listing_id = ?');
+    conditions.push('business_id = ?');
     bindings.push(listing_id);
   }
   if (status) {
@@ -94,19 +93,6 @@ app.post('/', async (c) => {
   const leadId = uuid();
   const now = nowISO();
 
-  // Hash IP for consent record (nDSG Art. 4 + Art. 7)
-  const rawIP = c.req.header('CF-Connecting-IP') ?? c.req.header('X-Forwarded-For') ?? null;
-  const ipHash = await hashIP(rawIP);
-
-  // Store consent record
-  await DB
-    .prepare(`
-      INSERT INTO consent_records (id, user_id, user_type, consent_type, granted, ip_address_hash, user_agent, privacy_policy_version, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `)
-    .bind(uuid(), body.customer_email, 'lead', 'lead_inquiry', 1, ipHash, c.req.header('User-Agent') ?? null, 'privacy_policy_v1', now)
-    .run();
-
   // Sanitize inputs
   const cleanName = sanitizeInput(String(body.customer_name).trim());
   const cleanProjectType = sanitizeInput(String(body.project_type).trim());
@@ -114,7 +100,7 @@ app.post('/', async (c) => {
 
   const result = await DB
     .prepare(`
-      INSERT INTO leads (id, listing_id, customer_name, customer_email, customer_phone, project_type, message, status, created_at)
+      INSERT INTO leads (id, business_id, customer_name, customer_email, customer_phone, project_type, message, status, created_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?)
     `)
     .bind(

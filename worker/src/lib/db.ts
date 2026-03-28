@@ -5,6 +5,7 @@ export type Bindings = {
   DB: D1Database;
   RATE_LIMIT?: KVNamespace;
   IMAGES?: R2Bucket;   // R2 bucket for photo uploads
+  STRIPE_WEBHOOK_SECRET?: string;
 };
 
 export async function jsonResponse(data: unknown, status = 200): Promise<Response> {

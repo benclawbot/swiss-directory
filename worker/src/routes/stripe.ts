@@ -108,7 +108,10 @@ async function verifyStripeEvent(
     }
 
     const encoder = new TextEncoder();
-    const signedPayload = encoder.encode(`${timestamp}.`);
+    const decoder = new TextDecoder();
+    // Stripe signs: timestamp + '.' + raw body (payload)
+    const rawBodyStr = decoder.decode(payload);
+    const signedPayload = encoder.encode(`${timestamp}.${rawBodyStr}`);
     const key = await crypto.subtle.importKey(
       'raw',
       encoder.encode(secret),
@@ -134,7 +137,6 @@ async function verifyStripeEvent(
       return null;
     }
 
-    const decoder = new TextDecoder();
     const body = JSON.parse(decoder.decode(payload));
     return body as { id: string; type: string; data: StripeEventData };
   } catch {

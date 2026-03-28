@@ -21,6 +21,7 @@
     "@types/node": "^22.0.0",
     "@vitest/coverage-istanbul": "^4.1.2",
     "@vitest/coverage-v8": "^4.1.2",
+    "better-sqlite3": "^12.8.0",
     "typescript": "^5.9.3",
     "vitest": "^4.1.2",
     "wrangler": "^3.0.0"

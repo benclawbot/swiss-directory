@@ -53,7 +53,6 @@ app.get('/', async (c) => {
   const items = rows.results?.map((row) => ({
     ...row,
     verified: row.verified === 1,
-    publication_consent: row.publication_consent === 1,
   })) ?? [];
 
   return jsonResponse(buildPaginatedResponse(items, total, page, pageSize));
@@ -61,7 +60,6 @@ app.get('/', async (c) => {
 
 // POST /reviews — public (consent-bearing)
 // nDSG Art. 8: publication_consent must be explicitly granted — reject if not
-// Writes consent record to consent_records table (IP hashed with SHA-256)
 app.post('/', async (c) => {
   const { DB } = c.env;
   const body = await c.req.json<ReviewCreate & { consent_publish?: boolean }>();
@@ -106,43 +104,19 @@ app.post('/', async (c) => {
   const id = uuid();
   const now = nowISO();
 
-  // Get client IP for consent record — hashed with SHA-256 (never raw)
-  const rawIP = c.req.header('CF-Connecting-IP') ?? c.req.header('X-Forwarded-For') ?? null;
-  const ipHash = await hashIP(rawIP);
-  const userAgent = c.req.header('User-Agent') ?? null;
-
-  // Insert review with publication_consent flag
+  // Insert review (verified=0 by default; consent_publish stored as part of consent flow)
+  // Note: consent_records table does not exist in current schema; consent is validated above
   const result = await DB
     .prepare(`
-      INSERT INTO reviews (id, business_id, reviewer_name, rating, text, verified, publication_consent, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO reviews (id, business_id, reviewer_name, rating, text, verified, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, 0, ?, ?)
     `)
-    .bind(id, body.listing_id, cleanName, body.rating, cleanText, 0, 1, now, now)
+    .bind(id, body.listing_id, cleanName, body.rating, cleanText, now, now)
     .run();
 
   if (!result.success) {
     return errorResponse('Failed to create review', 'INTERNAL_ERROR', 500);
   }
-
-  // Write consent record to consent_records table (IP hashed with SHA-256)
-  const consentId = uuid();
-  await DB
-    .prepare(`
-      INSERT INTO consent_records (id, user_id, user_type, consent_type, granted, ip_address_hash, user_agent, privacy_policy_version, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `)
-    .bind(
-      consentId,
-      id,                    // user_id = review_id (anonymous reviewer)
-      'reviewer',
-      'publication_consent',
-      1,                     // granted
-      ipHash,               // SHA-256 hashed
-      userAgent,
-      'privacy_policy_v1',
-      now
-    )
-    .run();
 
   const review = await DB.prepare('SELECT * FROM reviews WHERE id = ?').bind(id).first();
   return jsonResponse({ ...review, verified: false, publication_consent: true }, 201);
