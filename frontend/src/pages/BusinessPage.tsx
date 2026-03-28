@@ -8,6 +8,7 @@ import { LeadForm } from '../components/business/LeadForm';
 import { ReviewWidget } from '../components/business/ReviewWidget';
 import { Badge } from '../components/ui/Badge';
 import { Spinner } from '../components/ui/Button';
+import { ImageUpload } from '../components/ui/ImageUpload';
 import { StarRating } from '../components/common/StarRating';
 import { useI18n } from '../i18n/context';
 import { useTranslation } from '../i18n/useTranslation';
@@ -151,6 +152,20 @@ export function BusinessPage() {
                     />
                   ))}
                 </div>
+              </div>
+            )}
+
+            {/* Photo upload — shown when user has a session token */}
+            {localStorage.getItem('token') && (
+              <div style={{ marginBottom: '24px' }}>
+                <div style={{ fontWeight: 600, marginBottom: '10px' }}>Foto hochladen</div>
+                <ImageUpload
+                  listingId={listing.id}
+                  existingPhotos={listing.photos}
+                  onUploadComplete={(key, url) => {
+                    console.log('Photo uploaded:', key, url);
+                  }}
+                />
               </div>
             )}
 
