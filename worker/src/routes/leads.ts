@@ -27,12 +27,12 @@ app.get('/', jwtAuth(), async (c) => {
 
   // Non-admin users only see leads for their own listings
   if (user.role !== 'admin') {
-    conditions.push('business_id IN (SELECT id FROM listings WHERE owner_id = ?)');
+    conditions.push('listing_id IN (SELECT id FROM listings WHERE owner_id = ?)');
     bindings.push(user.sub);
   }
 
   if (listing_id) {
-    conditions.push('business_id = ?');
+    conditions.push('listing_id = ?');
     bindings.push(listing_id);
   }
   if (status) {
@@ -100,7 +100,7 @@ app.post('/', async (c) => {
 
   const result = await DB
     .prepare(`
-      INSERT INTO leads (id, business_id, customer_name, customer_email, customer_phone, project_type, message, status, created_at)
+      INSERT INTO leads (id, listing_id, customer_name, customer_email, customer_phone, project_type, message, status, created_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?)
     `)
     .bind(

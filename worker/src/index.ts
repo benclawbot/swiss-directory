@@ -3,6 +3,7 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import type { Bindings } from './lib/db';
 import { rateLimitMiddleware } from './lib/rateLimit';
+import { initJWT, getPublicJWK } from './lib/jwt';
 
 import listingsRoute from './routes/listings';
 import listingRoute from './routes/listing';
@@ -16,6 +17,16 @@ import stripeRoute from './routes/stripe';
 import { jwtAuth } from './middleware/auth';
 
 const app = new Hono<{ Bindings: Bindings }>();
+
+// JWKS endpoint — serve public key for token verification
+app.get('/api/auth/.well-known/jwks.json', (c) => {
+  try {
+    const jwk = getPublicJWK();
+    return c.json({ keys: [jwk] });
+  } catch {
+    return c.json({ keys: [] }, 200);
+  }
+});
 
 // Rate limiting — applied to ALL routes
 app.use('*', rateLimitMiddleware());

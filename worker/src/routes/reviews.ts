@@ -135,7 +135,7 @@ app.put('/:id/response', jwtAuth(), async (c) => {
 
   // Verify review exists
   const review = await DB
-    .prepare('SELECT r.*, l.owner_id FROM reviews r JOIN listings l ON l.id = r.business_id WHERE r.id = ?')
+    .prepare('SELECT r.*, l.owner_id FROM reviews r JOIN listings l ON l.id = r.listing_id WHERE r.id = ?')
     .bind(id)
     .first<Record<string, unknown>>();
 

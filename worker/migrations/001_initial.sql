@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS users (
                                                     CHECK(tier IN ('free', 'premium')),
     lang                        TEXT NOT NULL DEFAULT 'de',  -- de|fr|it
     verified                    INTEGER NOT NULL DEFAULT 0,  -- 0|1
+    password_hash               TEXT,                       -- bcrypt/PBKDF2 hash (NULL for OAuth-only users)
     created_at                  TEXT NOT NULL
                                     DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
     updated_at                  TEXT NOT NULL
@@ -123,8 +124,8 @@ CREATE INDEX IF NOT EXISTS idx_listings_owner
 -- ============================================================
 CREATE TABLE IF NOT EXISTS reviews (
     id                  TEXT PRIMARY KEY,   -- UUID v4
-    business_id         TEXT NOT NULL REFERENCES listings(id) ON DELETE CASCADE,
-                                                -- FK: listings.id (renamed from businesses)
+    listing_id         TEXT NOT NULL REFERENCES listings(id) ON DELETE CASCADE,
+                                                -- FK: listings.id
 
     -- Reviewer
     reviewer_name       TEXT NOT NULL,
@@ -146,19 +147,19 @@ CREATE TABLE IF NOT EXISTS reviews (
 
 -- Reviews indexes
 CREATE INDEX IF NOT EXISTS idx_reviews_business_rating
-    ON reviews(business_id, rating DESC)
+    ON reviews(listing_id, rating DESC)
     WHERE verified = 1;
 
 CREATE INDEX IF NOT EXISTS idx_reviews_business_created
-    ON reviews(business_id, created_at DESC);
+    ON reviews(listing_id, created_at DESC);
 
 -- ============================================================
 -- 4. LEADS TABLE
 -- ============================================================
 CREATE TABLE IF NOT EXISTS leads (
     id                      TEXT PRIMARY KEY,   -- UUID v4
-    business_id             TEXT NOT NULL REFERENCES listings(id) ON DELETE CASCADE,
-                                                    -- FK: listings.id (renamed from businesses)
+    listing_id             TEXT NOT NULL REFERENCES listings(id) ON DELETE CASCADE,
+                                                    -- FK: listings.id
 
     -- Customer info
     customer_name           TEXT NOT NULL,
@@ -188,8 +189,8 @@ CREATE TABLE IF NOT EXISTS leads (
 CREATE INDEX IF NOT EXISTS idx_leads_status_created
     ON leads(status, created_at ASC);
 
-CREATE INDEX IF NOT EXISTS idx_leads_business_status
-    ON leads(business_id, status);
+CREATE INDEX IF NOT EXISTS idx_leads_listing_status
+    ON leads(listing_id, status);
 
 -- ============================================================
 -- 5. STRIPE_EVENTS TABLE (idempotency for webhooks)
@@ -199,6 +200,31 @@ CREATE TABLE IF NOT EXISTS stripe_events (
     type            TEXT NOT NULL,       -- e.g. 'customer.subscription.updated'
     processed_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
     payload         TEXT NOT NULL       -- Full JSON payload (for debugging/replay)
+);
+
+-- ============================================================
+-- 5b. SESSIONS TABLE (JWT session tracking)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS sessions (
+    id          TEXT PRIMARY KEY,   -- UUID v4
+    user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at  TEXT NOT NULL,     -- ISO8601 expiry timestamp
+    created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_sessions_user    ON sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);
+
+-- ============================================================
+-- 5c. PASSWORD_RESETS TABLE
+-- ============================================================
+CREATE TABLE IF NOT EXISTS password_resets (
+    id          TEXT PRIMARY KEY,   -- UUID v4
+    user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    token       TEXT NOT NULL UNIQUE,
+    expires_at  TEXT NOT NULL,      -- ISO8601 expiry timestamp
+    used_at     TEXT,                -- NULL = unused; ISO8601 = consumed
+    created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
 
 -- ============================================================
@@ -390,7 +416,7 @@ BEGIN
     VALUES (
         lower(hex(randomblob(4))) || '-' || lower(hex(randomblob(2))) || '-4' || substr(lower(hex(randomblob(2))),2) || '-' || substr('89ab',abs(random()) % 4 + 1, 1) || substr(lower(hex(randomblob(2))),2) || '-' || lower(hex(randomblob(6))),
         'reviews', new.id, 'INSERT', NULL,
-        json_object('id', new.id, 'business_id', new.business_id, 'rating', new.rating, 'verified', new.verified),
+        json_object('id', new.id, 'listing_id', new.listing_id, 'rating', new.rating, 'verified', new.verified),
         strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
     );
 END;
@@ -416,7 +442,7 @@ BEGIN
     VALUES (
         lower(hex(randomblob(4))) || '-' || lower(hex(randomblob(2))) || '-4' || substr(lower(hex(randomblob(2))),2) || '-' || substr('89ab',abs(random()) % 4 + 1, 1) || substr(lower(hex(randomblob(2))),2) || '-' || lower(hex(randomblob(6))),
         'reviews', old.id, 'DELETE',
-        json_object('id', old.id, 'business_id', old.business_id, 'rating', old.rating),
+        json_object('id', old.id, 'listing_id', old.listing_id, 'rating', old.rating),
         strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
     );
 END;
@@ -431,7 +457,7 @@ BEGIN
     VALUES (
         lower(hex(randomblob(4))) || '-' || lower(hex(randomblob(2))) || '-4' || substr(lower(hex(randomblob(2))),2) || '-' || substr('89ab',abs(random()) % 4 + 1, 1) || substr(lower(hex(randomblob(2))),2) || '-' || lower(hex(randomblob(6))),
         'leads', new.id, 'INSERT', NULL,
-        json_object('id', new.id, 'business_id', new.business_id, 'status', new.status, 'amount_chf', new.amount_chf),
+        json_object('id', new.id, 'listing_id', new.listing_id, 'status', new.status, 'amount_chf', new.amount_chf),
         strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
     );
 END;
@@ -457,7 +483,7 @@ BEGIN
     VALUES (
         lower(hex(randomblob(4))) || '-' || lower(hex(randomblob(2))) || '-4' || substr(lower(hex(randomblob(2))),2) || '-' || substr('89ab',abs(random()) % 4 + 1, 1) || substr(lower(hex(randomblob(2))),2) || '-' || lower(hex(randomblob(6))),
         'leads', old.id, 'DELETE',
-        json_object('id', old.id, 'business_id', old.business_id, 'status', old.status),
+        json_object('id', old.id, 'listing_id', old.listing_id, 'status', old.status),
         strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
     );
 END;

@@ -37,3 +37,24 @@
 | delta | -4 |
 
 Notes: Test infrastructure overhaul + docs rewrite
+
+## 2026-03-28 12:05 — ImageUpload Complete
+- `src/hooks/useUpload.ts` — useUpload hook with XHR progress, presigned URL, JWT auth
+- `src/components/ui/ImageUpload.tsx` — drag-drop, validation, progress bar, thumbnails
+- `src/pages/BusinessPage.tsx` — wired in for authenticated users
+- Agent: Jonas | Duration: 2m13s | Tokens: 111.9k
+
+## Progress
+
+| Task | Estimate | Done | Status |
+|------|----------|------|--------|
+| Seed businesses (100) | 100 | 100 | ✅ |
+| API routes | 100% | 90% | 🔄 |
+| Frontend pages | 100% | 90% | 🔄 |
+| Tests (210 total) | 100% | 96% | 🔄 |
+| Real DB wiring | 100% | 100% | ✅ |
+| ImageUpload | 100% | 100% | ✅ |
+| Stripe payments | 100% | 0% | 🔲 |
+| SMTP email | 100% | 0% | 🔲 |
+| D1 sync (seed data) | 100% | 0% | 🔲 |
+| **Overall** | **100%** | **~65%** | 🔄 |

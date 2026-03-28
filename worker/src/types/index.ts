@@ -57,6 +57,7 @@ export interface Lead {
 
 // Request bodies
 export interface ListingCreate {
+  owner_id?: string | null;  // FK to users.id — null for unclaimed listings
   business_name: string;
   trade_type: TradeType;
   address: string;

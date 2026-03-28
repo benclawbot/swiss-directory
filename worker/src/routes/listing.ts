@@ -22,7 +22,7 @@ app.get('/:id', async (c) => {
         COALESCE(AVG(r.rating), 0) as average_rating,
         COUNT(r.id) as review_count
       FROM listings l
-      LEFT JOIN reviews r ON r.business_id = l.id AND r.verified = 1
+      LEFT JOIN reviews r ON r.listing_id = l.id AND r.verified = 1
       WHERE l.id = ? AND l.status = 'active'
       GROUP BY l.id
     `)

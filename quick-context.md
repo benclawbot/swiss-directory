@@ -1,17 +1,48 @@
-# Swiss-Directory — Quick Context
+# Swiss Directory MVP — Quick Context
+_Generated: 2026-03-28T18:11:06.032235 | mode: gated | status: complete_
 
-## Current Phase
-Phase 4: Test Coverage (78% lines, ~65% overall)
+## Status
+- Project ID: `swiss-directory`
+- Mode: `gated`
+- Status: complete
+- Tasks: 15 total, 15 done
 
-## Active Tasks
-- Wire Stripe payments (webhook → DB update) — Priya
-- Configure SMTP for lead emails — Vera
-- Sync dev.db seed → Cloudflare D1
+## Phases & Gates
+- ✅ phase-1: passed (at 2026-03-28 11:05:00)
+- ✅ phase-1-fix: passed (at 2026-03-28 11:05:00)
+- ✅ phase-3: passed (at 2026-03-28 11:05:00)
+- ✅ phase-1-fix: passed (at 2026-03-28 11:05:00)
+- ✅ phase-3: passed (at 2026-03-28 11:05:00)
+- ✅ phase-1: auto_passed (at N/A)
 
-## Stack
-Frontend: React + Vite (CF Pages) | Worker: Hono + CF Workers + D1 + R2 | DB: SQLite 200 listings
+## Tasks
+- ✅ `sd-api-1` [phase-1] Priya: Hono.js Worker: GET/POST /listings, GET /listings/:id, search (canton+trade filter), reviews CRUD
+- ✅ `sd-db-1` [phase-1] Felix: D1 schema migrations applied, R2 key naming convention documented, photo_keys storage confirmed
+- ✅ `sd-fe-1` [phase-1] Jonas: React/Vite: homepage, search results, listing detail, language switcher (DE/FR/IT), mobile responsive, Schema.org markup
+- ✅ `sd-infra-1` [phase-1] Vera: Cloudflare Pages + Workers (Hono.js) + D1 + R2 + domain configured. wrangler.toml + GitHub Actions CI/CD
+- ✅ `sd-qa-tests` [phase-1-fix] Quinn: Write EXECUTABLE tests targeting 90% coverage. Unit tests + integration tests + e2e Playwright tests. Every CRITICAL and HIGH bug from security-review.md must have a regression test.
+- ✅ `sd-sec-fix-1` [phase-1-fix] Priya: SECURITY FIXES: JWT auth middleware on all protected routes. DELETE /listings/:id with cascade. POST /api/leads, PUT /reviews/:id/response, POST /auth/password-reset, POST /upload-url, GET /account/data-export
+- ✅ `sd-sec-fix-2` [phase-1-fix] Priya: RATE LIMITING: Implement KV namespace for rate limiting. Add to wrangler.toml. Apply 100/min anonymous, 1000/min authenticated, 10/hour lead submission
+- ✅ `sd-sec-fix-3` [phase-1-fix] Jonas: XSS FIX: Remove dangerouslySetInnerHTML from business_name in JSON-LD. Use React text content or sanitize with DOMPurify. Add nDSG consent checkboxes to lead form and review form
+- ✅ `sd-sec-fix-4` [phase-1-fix] Felix: SCHEMA RECONCILIATION: Confirm listings table (not businesses), listing_id FK naming, consent_records table for nDSG, erasure_queue table
+- ✅ `sd-sec-fix-5` [phase-1-fix] Priya: STRIPE + nDSG: Stripe webhook handler with idempotency (stripe_events table). Consent records table + consent checks in leads/reviews. Data export endpoint (JSON of all user data). SHA-256 IP hashing in audit log
+- ✅ `sd-sec-recheck` [phase-1-fix] Sentinel: RE-REVIEW after security fixes complete. Read all fixed code and verify: (1) Auth middleware actually protects routes, (2) DELETE cascade works, (3) Rate limiting enforced, (4) XSS fixed, (5) Consent stored, (6) Erasure works. For each CRITICAL: confirm FIXED or REOPEN. Report to security-review.md
+- ✅ `sd-api-2` [phase-2] Priya: JWT auth endpoints, Stripe webhooks (subscription + lead purchase), CSV import script
+- ✅ `sd-fe-2` [phase-2] Jonas: ImageUpload component (dropzone+progress+validation), useUpload hook, provider dashboard
+- ✅ `sd-qa-1` [phase-3] Quinn: Test plan: e2e tests for all P0 features, API contract tests, nDSG compliance tests
+- ✅ `sd-sec-1` [phase-3] Sentinel: Security review of all specs and implementation, nDSG compliance audit, pre-launch checklist
 
-## Team
-Orbit (orchestrator) | Quinn (QA)
+## Recent Decisions & Blockers
+- 📋 [decision] ✅ Task completed: Cloudflare Pages + Workers (Hono.js) + D1 + R2 + domain configured. wrangler.toml + GitHub Actions CI/
+- 📋 [decision] ✅ Task completed: D1 schema migrations applied, R2 key naming convention documented, photo_keys storage confirmed by Fel
+- 📋 [decision] ✅ Task completed: Hono.js Worker: GET/POST /listings, GET /listings/:id, search (canton+trade filter), reviews CRUD by P
+- 📋 [decision] ✅ Task completed: React/Vite: homepage, search results, listing detail, language switcher (DE/FR/IT), mobile responsive,
+- 📋 [decision] ✅ Task completed: Security review of all specs and implementation, nDSG compliance audit, pre-launch checklist by Sentin
+- 📋 [decision] ✅ Task completed: Test plan: e2e tests for all P0 features, API contract tests, nDSG compliance tests by Quinn
+- 📋 [decision] ✅ Task completed: SECURITY FIXES: JWT auth middleware on all protected routes. DELETE /listings/:id with cascade. POST /
+- 📋 [decision] ✅ Task completed: RATE LIMITING: Implement KV namespace for rate limiting. Add to wrangler.toml. Apply 100/min anonymous
+- 📋 [decision] ✅ Task completed: XSS FIX: Remove dangerouslySetInnerHTML from business_name in JSON-LD. Use React text content or sanit
+- 📋 [decision] ✅ Task completed: SCHEMA RECONCILIATION: Confirm listings table (not businesses), listing_id FK naming, consent_records 
 
-## Last: 2026-03-28 — ImageUpload done, tests 202 pass, real DB wired, docs rewritten
+---
+_Auto-generated by factory-loop.py_

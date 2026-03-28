@@ -1,13 +1,155 @@
-// Auth routes — password reset + session management
+// Auth routes — login, register, password reset + session management
 import { Hono } from 'hono';
 import type { Bindings } from '../lib/db';
 import { jsonResponse, errorResponse, uuid, nowISO } from '../lib/db';
 import { jwtAuth } from '../middleware/auth';
 import type { JWTPayload } from '../types/auth';
+import { signJWT, initJWT } from '../lib/jwt';
+
+// Lazy JWT init — initialized on first auth request
+let _jwtInitialized = false;
+async function ensureJWT(c: { env: Bindings }) {
+  if (_jwtInitialized) return;
+  const env = c.env as Bindings & Record<string, string | undefined>;
+  const privateKey = env['AUTH_JWT_PRIVATE_KEY'];
+  if (privateKey) {
+    await initJWT(privateKey).catch(err => console.error('[JWT] Init failed:', err));
+  }
+  _jwtInitialized = true;
+}
 
 const app = new Hono<{ Bindings: Bindings }>();
 
+// ---------------------------------------------------------------------------
+// POST /api/auth/register — create account
+// ---------------------------------------------------------------------------
+app.post('/register', async (c) => {
+  const { DB } = c.env;
+  await ensureJWT(c);
+
+  const body = await c.req.json<{ email: string; password: string }>();
+
+  // Validate email
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!body.email || !emailRegex.test(body.email)) {
+    return errorResponse('Invalid email format', 'VALIDATION_ERROR', 400);
+  }
+  const email = body.email.toLowerCase().trim();
+
+  // Validate password strength
+  const pw = body.password ?? '';
+  if (
+    pw.length < 8 ||
+    !/[A-Z]/.test(pw) ||
+    !/[a-z]/.test(pw) ||
+    !/[0-9]/.test(pw)
+  ) {
+    return errorResponse(
+      'Password must be at least 8 characters with uppercase, lowercase, and number',
+      'VALIDATION_ERROR',
+      400
+    );
+  }
+
+  // Check email not already taken
+  const existing = await DB
+    .prepare('SELECT id FROM users WHERE email = ?')
+    .bind(email)
+    .first<{ id: string }>();
+
+  if (existing) {
+    return errorResponse('Email already registered', 'EMAIL_EXISTS', 409);
+  }
+
+  // Hash password — NOTE: PBKDF2 here is a stand-in.
+  // In production use @node-rs/bcrypt or call a bcrypt Worker.
+  const passwordHash = await hashBcrypt(pw);
+
+  // Create user
+  const userId = uuid();
+  const createdAt = nowISO();
+
+  await DB
+    .prepare(`
+      INSERT INTO users (id, email, password_hash, role, tier, lang, verified, created_at, updated_at)
+      VALUES (?, ?, ?, 'user', 'free', 'de', 0, ?, ?)
+    `)
+    .bind(userId, email, passwordHash, createdAt, createdAt)
+    .run();
+
+  // Issue JWT
+  const token = await signJWT({
+    sub: userId,
+    email,
+    role: 'user',
+  });
+
+  // Store session
+  const sessionId = uuid();
+  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(); // 7 days
+  await DB
+    .prepare('INSERT INTO sessions (id, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)')
+    .bind(sessionId, userId, expiresAt, nowISO())
+    .run();
+
+  return jsonResponse({ token, user: { id: userId, email, role: 'user' } }, 201);
+});
+
+// ---------------------------------------------------------------------------
+// POST /api/auth/login — authenticate
+// ---------------------------------------------------------------------------
+app.post('/login', async (c) => {
+  const { DB } = c.env;
+  await ensureJWT(c);
+
+  const body = await c.req.json<{ email: string; password: string }>();
+
+  if (!body.email || !body.password) {
+    return errorResponse('Email and password are required', 'VALIDATION_ERROR', 400);
+  }
+  const email = body.email.toLowerCase().trim();
+
+  // Find user
+  const user = await DB
+    .prepare('SELECT id, email, role, password_hash FROM users WHERE email = ?')
+    .bind(email)
+    .first<{ id: string; email: string; role: string; password_hash: string | null }>();
+
+  if (!user) {
+    return errorResponse('Invalid credentials', 'INVALID_CREDENTIALS', 401);
+  }
+
+  // Verify password
+  if (!user.password_hash) {
+    return errorResponse('Invalid credentials', 'INVALID_CREDENTIALS', 401);
+  }
+
+  const valid = await verifyBcrypt(body.password, user.password_hash);
+  if (!valid) {
+    return errorResponse('Invalid credentials', 'INVALID_CREDENTIALS', 401);
+  }
+
+  // Issue JWT
+  const token = await signJWT({
+    sub: user.id,
+    email: user.email,
+    role: user.role,
+  });
+
+  // Store session
+  const sessionId = uuid();
+  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(); // 7 days
+  await DB
+    .prepare('INSERT INTO sessions (id, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)')
+    .bind(sessionId, user.id, expiresAt, nowISO())
+    .run();
+
+  return jsonResponse({ token, user: { id: user.id, email: user.email, role: user.role } });
+});
+
+// ---------------------------------------------------------------------------
 // POST /api/auth/password-reset — initiate reset
+// ---------------------------------------------------------------------------
 app.post('/password-reset', async (c) => {
   const { DB } = c.env;
   const body = await c.req.json<{ email: string }>();
@@ -32,20 +174,21 @@ app.post('/password-reset', async (c) => {
 
   await DB
     .prepare(`
-      INSERT INTO password_resets (user_id, token, expires_at, used_at)
-      VALUES (?, ?, ?, NULL)
+      INSERT INTO password_resets (id, user_id, token, expires_at, used_at, created_at)
+      VALUES (?, ?, ?, ?, NULL, ?)
     `)
-    .bind(user.id, resetToken, expiresAt)
+    .bind(uuid(), user.id, resetToken, expiresAt, nowISO())
     .run();
 
   // In production: send email via Resend/Postmark/etc.
-  // Replace with actual email provider call
   console.log(`[PASSWORD RESET] for ${user.email}: ${resetToken}`);
 
   return jsonResponse({ message: 'If that email exists, a reset link has been sent' }, 200);
 });
 
+// ---------------------------------------------------------------------------
 // POST /api/auth/password-reset/confirm — confirm reset with new password
+// ---------------------------------------------------------------------------
 app.post('/password-reset/confirm', async (c) => {
   const { DB } = c.env;
   const body = await c.req.json<{ token: string; new_password: string }>();
@@ -81,7 +224,7 @@ app.post('/password-reset/confirm', async (c) => {
     return errorResponse('Invalid or expired reset token', 'INVALID_TOKEN', 400);
   }
 
-  // Hash new password (use bcrypt in production; bcryptjs or @node-rs/bcrypt)
+  // Hash new password — NOTE: PBKDF2 stand-in, replace with bcrypt in production
   const passwordHash = await hashBcrypt(pw);
 
   await DB
@@ -101,7 +244,9 @@ app.post('/password-reset/confirm', async (c) => {
   return jsonResponse({ message: 'Password has been reset successfully' }, 200);
 });
 
+// ---------------------------------------------------------------------------
 // GET /api/auth/me — get current authenticated user
+// ---------------------------------------------------------------------------
 app.get('/me', jwtAuth(), async (c) => {
   const { DB } = c.env;
   const user = c.get('user') as JWTPayload;
@@ -118,7 +263,9 @@ app.get('/me', jwtAuth(), async (c) => {
   return jsonResponse(dbUser);
 });
 
+// ---------------------------------------------------------------------------
 // POST /api/auth/logout — invalidate all sessions
+// ---------------------------------------------------------------------------
 app.post('/logout', jwtAuth(), async (c) => {
   const { DB } = c.env;
   const user = c.get('user') as JWTPayload;
@@ -127,7 +274,9 @@ app.post('/logout', jwtAuth(), async (c) => {
   return jsonResponse({ message: 'Logged out successfully' });
 });
 
-// --- Utilities ---
+// ---------------------------------------------------------------------------
+// Utilities
+// ---------------------------------------------------------------------------
 
 async function hashBcrypt(password: string): Promise<string> {
   // NOTE: In production, use @node-rs/bcrypt or call a dedicated bcrypt Worker.
@@ -152,6 +301,34 @@ async function hashBcrypt(password: string): Promise<string> {
   );
   const hash = btoa(String.fromCharCode(...new Uint8Array(bits)));
   return `$2b$10$${hash}`;
+}
+
+async function verifyBcrypt(password: string, hash: string): Promise<boolean> {
+  // For PBKDF2 stand-in hashes (format: $2b$10$<base64>)
+  if (hash.startsWith('$2b$10$')) {
+    const encoded = hash.slice(7);
+    const encoder = new TextEncoder();
+    const keyMaterial = await crypto.subtle.importKey(
+      'raw',
+      encoder.encode(password),
+      'PBKDF2',
+      false,
+      ['deriveBits']
+    );
+    const bits = await crypto.subtle.deriveBits(
+      {
+        name: 'PBKDF2',
+        hash: 'SHA-256',
+        salt: encoder.encode('swisstrades-salt-v1'),
+        iterations: 100000,
+      },
+      keyMaterial,
+      256
+    );
+    const computed = btoa(String.fromCharCode(...new Uint8Array(bits)));
+    return computed === encoded;
+  }
+  return false;
 }
 
 export default app;

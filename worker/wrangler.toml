@@ -22,4 +22,9 @@ bucket_name = "swiss-directory-media"
 [vars]
 ENVIRONMENT = "production"
 LOG_LEVEL = "INFO"
-AUTH_JWKS_URI = "https://auth.swisstrades.ch/.well-known/jwks.json"
+AUTH_JWKS_URI = "https://api.swisstrades.ch/api/auth/.well-known/jwks.json"
+
+# JWT RS256 private key (base64-encoded JWK)
+# Generate with: node -e "console.log(Buffer.from(JSON.stringify({kty:'RSA',n:'...',e:'...',d:'...',p:'...',q:'...',dp:'...',dq:'...',qi:'...'})).toString('base64'))"
+# Set via: wrangler secret put AUTH_JWT_PRIVATE_KEY
+# AUTH_JWT_PRIVATE_KEY = ""  # Set as secret, not var

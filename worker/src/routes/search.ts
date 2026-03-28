@@ -48,7 +48,7 @@ app.get('/', async (c) => {
       snippet(businesses_fts, 1, '<mark>', '</mark>', '...', 32) as hl_desc
     FROM businesses_fts fts
     JOIN listings l ON l.rowid = fts.rowid
-    LEFT JOIN reviews r ON r.business_id = l.id AND r.verified = 1
+    LEFT JOIN reviews r ON r.listing_id = l.id AND r.verified = 1
     WHERE businesses_fts MATCH ?
     ${filterClause}
     GROUP BY l.id
@@ -62,7 +62,7 @@ app.get('/', async (c) => {
       COALESCE(AVG(r.rating), 0) as average_rating,
       COUNT(r.id) as review_count
     FROM listings l
-    LEFT JOIN reviews r ON r.business_id = l.id AND r.verified = 1
+    LEFT JOIN reviews r ON r.listing_id = l.id AND r.verified = 1
     WHERE l.status = 'active'
       ${filterClause}
       AND (

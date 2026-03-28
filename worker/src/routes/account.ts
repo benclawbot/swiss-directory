@@ -39,7 +39,7 @@ app.get('/data-export', jwtAuth(), async (c) => {
     const placeholders = listingIds.map(() => '?').join(',');
     reviews = (
       await DB
-        .prepare(`SELECT * FROM reviews WHERE business_id IN (${placeholders}) ORDER BY created_at DESC`)
+        .prepare(`SELECT * FROM reviews WHERE listing_id IN (${placeholders}) ORDER BY created_at DESC`)
         .bind(...listingIds)
         .all<Record<string, unknown>>()
     ).results ?? [];
@@ -51,7 +51,7 @@ app.get('/data-export', jwtAuth(), async (c) => {
     const placeholders = listingIds.map(() => '?').join(',');
     leads = (
       await DB
-        .prepare(`SELECT * FROM leads WHERE business_id IN (${placeholders}) ORDER BY created_at DESC`)
+        .prepare(`SELECT * FROM leads WHERE listing_id IN (${placeholders}) ORDER BY created_at DESC`)
         .bind(...listingIds)
         .all<Record<string, unknown>>()
     ).results ?? [];
@@ -111,7 +111,7 @@ app.get('/data-export', jwtAuth(), async (c) => {
 
     reviews: reviews.map((r: Record<string, unknown>) => ({
       id: r.id,
-      listing_id: r.business_id,
+      listing_id: r.listing_id,
       reviewer_name: r.reviewer_name,
       reviewer_email: r.reviewer_email,
       rating: r.rating,
