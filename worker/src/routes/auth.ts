@@ -8,15 +8,40 @@ import { signJWT, initJWT } from '../lib/jwt';
 
 // Lazy JWT init — initialized on first auth request
 let _jwtInitialized = false;
-async function ensureJWT(c: { env: Bindings }) {
-  if (_jwtInitialized) return;
+let _jwtInitError: string | null = null;
+async function ensureJWT(c: { env: Bindings }): Promise<void> {
+  if (_jwtInitialized) {
+    if (_jwtInitError) throw new Error(_jwtInitError);
+    return;
+  }
   const env = c.env as Bindings & Record<string, string | undefined>;
   const privateKey = env['AUTH_JWT_PRIVATE_KEY'];
-  if (privateKey) {
-    await initJWT(privateKey).catch(err => console.error('[JWT] Init failed:', err));
+  if (!privateKey) {
+    _jwtInitError = 'AUTH_JWT_PRIVATE_KEY is not configured on this worker.';
+    throw new Error(_jwtInitError);
+  }
+  try {
+    await initJWT(privateKey);
+  } catch (err) {
+    _jwtInitError = err instanceof Error ? err.message : String(err);
+    console.error('[JWT] Init failed:', _jwtInitError);
+    throw new Error('[JWT] Init failed: ' + _jwtInitError);
   }
   _jwtInitialized = true;
 }
+
+// DEBUG: test JWT signing without touching DB
+app.post('/test-jwt', async (c) => {
+  try {
+    await ensureJWT(c);
+    const token = await signJWT({ sub: 'test-user', email: 'test@example.com', role: 'user' });
+    return jsonResponse({ ok: true, token });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error('[DEBUG test-jwt]', msg);
+    return jsonResponse({ ok: false, error: msg }, 500);
+  }
+});
 
 const app = new Hono<{ Bindings: Bindings }>();
 
