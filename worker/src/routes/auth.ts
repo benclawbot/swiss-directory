@@ -30,20 +30,9 @@ async function ensureJWT(c: { env: Bindings }): Promise<void> {
   _jwtInitialized = true;
 }
 
-// DEBUG: test JWT signing without touching DB
-app.post('/test-jwt', async (c) => {
-  try {
-    await ensureJWT(c);
-    const token = await signJWT({ sub: 'test-user', email: 'test@example.com', role: 'user' });
-    return jsonResponse({ ok: true, token });
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    console.error('[DEBUG test-jwt]', msg);
-    return jsonResponse({ ok: false, error: msg }, 500);
-  }
-});
-
 const app = new Hono<{ Bindings: Bindings }>();
+
+
 
 // ---------------------------------------------------------------------------
 // POST /api/auth/register — create account
