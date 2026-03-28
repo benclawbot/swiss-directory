@@ -1,3 +1,13 @@
+################################################################################
+# IMPORTANT: Frontend smoke test conventions                                   #
+#                                                                              #
+# Smoke tests MUST use Playwright browser automation — NOT curl.               #
+# See frontend/TESTING.md for Playwright test conventions.                     #
+#                                                                              #
+# Correct:  Playwright chromium browser                                         #
+# Wrong:    curl / wget (does not validate JavaScript rendering)               #
+################################################################################
+
 name: Deploy Frontend
 
 on:

@@ -1,3 +1,13 @@
+################################################################################
+# IMPORTANT: Worker deployment conventions                                    #
+#                                                                              #
+# This workflow uses LOCAL npm install in worker/ directory.                  #
+# Do NOT use global wrangler — always cd into worker/ and run commands there. #
+#                                                                              #
+# Correct:  npm install    (in worker/ dir)                                    #
+# Wrong:    npm install -g wrangler                                            #
+################################################################################
+
 name: Deploy Worker
 
 on:

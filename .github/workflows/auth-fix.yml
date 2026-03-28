@@ -1,3 +1,13 @@
+################################################################################
+# IMPORTANT: JWT secret deployment conventions                                 #
+#                                                                              #
+# When setting AUTH_JWT_PRIVATE_KEY via wrangler secret,                      #
+# use pipe | NOT heredoc <<< to avoid shell interpretation issues.           #
+#                                                                              #
+# Correct:  echo "$PRIVATE_KEY" | wrangler secret put AUTH_JWT_PRIVATE_KEY    #
+# Wrong:    wrangler secret put AUTH_JWT_PRIVATE_KEY <<< "$PRIVATE_KEY"       #
+################################################################################
+
 name: Auth Infrastructure Fix
 on: workflow_dispatch
 
