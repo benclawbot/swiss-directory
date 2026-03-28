@@ -10,7 +10,7 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     
     steps:
       - name: Checkout
@@ -43,4 +43,4 @@ jobs:
         run: |
           sleep 5
           curl -sf https://swiss-directory-api.benclawbot.workers.dev/health || exit 1
-          curl -sf "https://swiss-directory-api.benclawbot.workers.dev/listings?limit=1" | grep -q "data" || exit 1
+          curl -sf "https://swiss-directory-api.benclawbot.workers.dev/listings?limit=1" | grep -q '"items"' || exit 1
