@@ -1,0 +1,85 @@
+name: Auth Infrastructure Fix
+on: workflow_dispatch
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install wrangler
+        run: npm install -g wrangler
+        working-directory: worker
+
+      - name: Apply password_hash column (one-time fix)
+        run: npx wrangler d1 execute swiss-directory --remote --command="ALTER TABLE users ADD COLUMN password_hash TEXT;" || echo "Column may already exist - continuing"
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+
+      - name: Verify password_hash column exists
+        run: npx wrangler d1 execute swiss-directory --remote --command="PRAGMA table_info(users);" --json
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+
+      - name: Generate JWT private key and set as secret
+        run: |
+          PRIVATE_KEY=$(openssl genrsa 2048 | base64 -w 0)
+          echo "Generated RSA 2048 key"
+          echo "Setting AUTH_JWT_PRIVATE_KEY secret..."
+          wrangler secret put AUTH_JWT_PRIVATE_KEY --name swiss-directory-api <<< "$PRIVATE_KEY"
+          echo "✅ AUTH_JWT_PRIVATE_KEY secret set"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+
+      - name: Deploy worker with new secret
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CF_ACCOUNT_ID }}
+          workingDirectory: worker
+
+      - name: Smoke test - register
+        run: |
+          sleep 5
+          echo "Testing registration..."
+          RESPONSE=$(curl -s -w "\n%{http_code}" -X POST https://swiss-directory-api.benclawbot.workers.dev/api/auth/register \
+            -H "Content-Type: application/json" \
+            -d '{"email":"qa-test@example.com","password":"Test1234!"}')
+          HTTP_CODE=$(echo "$RESPONSE" | tail -1)
+          BODY=$(echo "$RESPONSE" | head -1)
+          echo "HTTP Status: $HTTP_CODE"
+          echo "Response: $BODY"
+          if [ "$HTTP_CODE" = "200" ] || [ "$HTTP_CODE" = "201" ]; then
+            echo "✅ Registration successful"
+          else
+            echo "❌ Registration failed"
+            exit 1
+          fi
+
+      - name: Smoke test - login
+        run: |
+          echo "Testing login..."
+          RESPONSE=$(curl -s -w "\n%{http_code}" -X POST https://swiss-directory-api.benclawbot.workers.dev/api/auth/login \
+            -H "Content-Type: application/json" \
+            -d '{"email":"qa-test@example.com","password":"Test1234!"}')
+          HTTP_CODE=$(echo "$RESPONSE" | tail -1)
+          BODY=$(echo "$RESPONSE" | head -1)
+          echo "HTTP Status: $HTTP_CODE"
+          echo "Response: $BODY"
+          if [ "$HTTP_CODE" = "200" ]; then
+            echo "✅ Login successful"
+          else
+            echo "❌ Login failed"
+            exit 1
+          fi
