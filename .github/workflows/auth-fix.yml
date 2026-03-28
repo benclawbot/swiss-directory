@@ -36,7 +36,7 @@ jobs:
           PRIVATE_KEY=$(openssl genrsa 2048 | base64 -w 0)
           echo "Generated RSA 2048 key"
           echo "Setting AUTH_JWT_PRIVATE_KEY secret..."
-          wrangler secret put AUTH_JWT_PRIVATE_KEY --name swiss-directory-api <<< "$PRIVATE_KEY"
+          echo "$PRIVATE_KEY" | wrangler secret put AUTH_JWT_PRIVATE_KEY --name swiss-directory-api
           echo "✅ AUTH_JWT_PRIVATE_KEY secret set"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
