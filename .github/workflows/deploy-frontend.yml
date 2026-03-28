@@ -41,3 +41,16 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+
+      - name: Smoke test — SPA routes must load
+        run: |
+          sleep 5
+          echo "Testing root..."
+          curl -sf https://swisstrades-ch.pages.dev/ > /dev/null || exit 1
+          echo "Testing /auth/login..."
+          curl -sf https://swisstrades-ch.pages.dev/auth/login > /dev/null || exit 1
+          echo "Testing /search..."
+          curl -sf https://swisstrades-ch.pages.dev/search > /dev/null || exit 1
+          echo "Testing /listings..."
+          curl -sf https://swisstrades-ch.pages.dev/listings > /dev/null || exit 1
+          echo "All SPA routes OK"
