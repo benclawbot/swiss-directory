@@ -13,8 +13,8 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Install wrangler
-        run: npm install -g wrangler
+      - name: Install dependencies
+        run: npm install
         working-directory: worker
 
       - name: Apply password_hash column (one-time fix)
