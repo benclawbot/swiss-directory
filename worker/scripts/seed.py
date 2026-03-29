@@ -4,6 +4,14 @@ Swiss-Directory Seed Script
 ============================
 Generates realistic seed data for the Swiss trades directory (D1).
 
+SCHEMA TARGET: dev.db (local) — pre-migration-002 schema
+  - reviews.business_id  (NOT listing_id — migration 002 not applied to dev.db)
+  - leads.business_id    (NOT listing_id)
+
+For production D1 (after migration 002): reviews/leads use listing_id.
+If you need a production seed, change business_id → listing_id in the
+generate_sql() function's reviews and leads INSERT statements.
+
 Usage:
     # Generate SQL file:
     python3 scripts/seed.py > scripts/seed.sql
@@ -606,11 +614,15 @@ def generate_sql(users: List[Dict], listings: List[Dict], reviews: List[Dict]) -
     lines.append("")
 
     # Reviews
-    # Note: dev.db uses business_id; production D1 after migration 002 uses listing_id
+    # Schema: dev.db uses business_id (pre-migration-002 schema)
+    #         production D1 after migration 002 uses listing_id
+    #         This seed script targets dev.db (local) — uses business_id
     lines.append("-- ─── REVIEWS ────────────────────────────────────────────")
+    lines.append("-- NOTE: This seed targets dev.db (local) which uses business_id (pre-002 schema)")
+    lines.append("--       Production D1 uses listing_id after migration 002")
     for r in reviews:
         lines.append(
-            f"INSERT INTO reviews (id, listing_id, reviewer_name, reviewer_email, rating, "
+            f"INSERT INTO reviews (id, business_id, reviewer_name, reviewer_email, rating, "
             f"text, response_text, verified, verified_at, created_at, updated_at) VALUES ("
             f"{sql_json(r['id'])}, "
             f"{sql_json(r['listing_id'])}, "
