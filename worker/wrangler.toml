@@ -23,8 +23,19 @@ bucket_name = "swiss-directory-media"
 ENVIRONMENT = "production"
 LOG_LEVEL = "INFO"
 AUTH_JWKS_URI = "https://api.swisstrades.ch/api/auth/.well-known/jwks.json"
+# Comma-separated list of allowed CORS origins (overrides hardcoded list in src/index.ts)
+CORS_ALLOWED_ORIGINS = "https://swisstrades.ch,https://www.swisstrades.ch,https://staging.swisstrades.ch"
 
 # JWT RS256 private key (base64-encoded JWK)
 # Generate with: node -e "console.log(Buffer.from(JSON.stringify({kty:'RSA',n:'...',e:'...',d:'...',p:'...',q:'...',dp:'...',dq:'...',qi:'...'})).toString('base64'))"
 # Set via: wrangler secret put AUTH_JWT_PRIVATE_KEY
 # AUTH_JWT_PRIVATE_KEY = ""  # Set as secret, not var
+
+# Structured error logs bucket
+# Create via: wrangler r2 bucket create swiss-directory-logs
+# Then uncomment the following block:
+# [[r2_buckets]]
+# binding = "LOGGING"
+# bucket_name = "swiss-directory-logs"
+# NOTE: Until the LOGGING bucket is created, error logs fall back to the
+# IMAGES bucket under the prefix logs/YYYY/MM/DD/ — no data loss, just mixed.
