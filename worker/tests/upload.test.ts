@@ -171,7 +171,7 @@ describe('POST /api/upload/url — Generate Presigned PUT URL', () => {
     const res = await app.request('/api/upload/url', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ filename: 'photo.jpg', content_type: 'image/jpeg', listing_id: '34c4331b-a657-498b-b068-6aac688b860d' }),
+      body: JSON.stringify({ filename: 'photo.jpg', content_type: 'image/jpeg', listing_id: '46a6591d-4918-4c08-9955-cf90c51070e4' }),
     });
     expect(res.status).toBe(403);
   });

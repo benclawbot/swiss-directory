@@ -13,8 +13,8 @@ import type { MockEnv } from './helpers/test-app';
 // ---------------------------------------------------------------------------
 // Mock jwtAuth BEFORE importing account router
 // ---------------------------------------------------------------------------
-// Use owner_96 (a real user from dev.db who owns listings)
-const REAL_USER_ID = '0ebcc082-893e-44d7-9508-6957eed1d4e1';
+// Use a real user from dev.db seed who owns listings
+const REAL_USER_ID = '92e735ca-204f-401d-8ffe-b1632882840e';
 const mockUser = { sub: REAL_USER_ID, role: 'provider', email: 'owner_7@swisstrades-placeholder.ch', tier: 'free', iat: 0 };
 vi.mock('../src/middleware/auth', () => ({
   jwtAuth: () => async (c: any, next: () => Promise<void>) => {

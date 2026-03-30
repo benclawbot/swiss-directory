@@ -10,7 +10,7 @@ import type { MockEnv } from './helpers/test-app';
 // ---------------------------------------------------------------------------
 // Mock jwtAuth BEFORE importing auth router
 // ---------------------------------------------------------------------------
-const mockUser = { sub: '0ebcc082-893e-44d7-9508-6957eed1d4e1', role: 'provider', email: 'owner_7@swisstrades-placeholder.ch', tier: 'free', iat: 0 };
+const mockUser = { sub: '92e735ca-204f-401d-8ffe-b1632882840e', role: 'provider', email: 'sandra.müller1@bluewin.ch', tier: 'free', iat: 0 };
 vi.mock('../src/middleware/auth', () => ({
   jwtAuth: () => async (c: any, next: () => Promise<void>) => {
     c.set('user', mockUser);
@@ -38,7 +38,7 @@ describe('GET /api/auth/me — Get Current User (Auth Bypassed)', () => {
     const res = await app.request('/api/auth/me');
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.id).toBe('0ebcc082-893e-44d7-9508-6957eed1d4e1');
+    expect(body.id).toBe('92e735ca-204f-401d-8ffe-b1632882840e');
     expect(body.email).toBeDefined();
     expect(body.role).toBeDefined();
   });

@@ -14,12 +14,12 @@ import type { MockEnv } from './helpers/test-app';
 // ---------------------------------------------------------------------------
 // Mock jwtAuth BEFORE importing listing router
 // ---------------------------------------------------------------------------
-// owner_7 is a real user from dev.db who owns listing 6ff3c67c...
-const MOCK_USER_ID = '0ebcc082-893e-44d7-9508-6957eed1d4e1';
-const OWNED_LISTING_ID = 'a04586a6-5744-4276-bb2d-cdb2f0f73fb1';  // owned by MOCK_USER
-const NON_OWNED_LISTING_ID = '09e6dd0b-2877-4375-87ac-0bbb876b2ed4'; // owned by a different user
+// MOCK_USER_ID is a real business user from dev.db seed who owns listings
+const MOCK_USER_ID = '92e735ca-204f-401d-8ffe-b1632882840e';  // Sandra Müller (business)
+const OWNED_LISTING_ID = 'fac3b20e-c35e-4e09-9cb1-ca03ef5c2d33';  // owned by MOCK_USER
+const NON_OWNED_LISTING_ID = '46a6591d-4918-4c08-9955-cf90c51070e4'; // owned by a different user (Reto Brunner)
 
-const mockUser = { sub: MOCK_USER_ID, role: 'provider', email: 'stefanie.hoffmann7@bluewin.ch', tier: 'free', iat: 0 };
+const mockUser = { sub: MOCK_USER_ID, role: 'provider', email: 'owner_7@swisstrades-placeholder.ch', tier: 'free', iat: 0 };
 vi.mock('../src/middleware/auth', () => ({
   jwtAuth: () => async (c: any, next: () => Promise<void>) => {
     c.set('user', mockUser);

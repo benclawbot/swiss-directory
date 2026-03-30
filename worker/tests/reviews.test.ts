@@ -23,7 +23,7 @@ function buildApp(extraEnv: MockEnv = {}) {
 }
 
 // Known listing ID from dev.db (first active listing)
-const KNOWN_LISTING_ID = 'a04586a6-5744-4276-bb2d-cdb2f0f73fb1';
+const KNOWN_LISTING_ID = '0db33d17-68e0-4090-82f5-ed43d786fb1c';
 
 beforeEach(() => {
   resetSharedKV();
@@ -60,7 +60,7 @@ describe('GET /reviews — List Reviews', () => {
     expect(res.status).toBe(200);
     const body = await res.json();
     for (const item of body.items) {
-      expect(item.business_id).toBe(KNOWN_LISTING_ID);
+      expect(item.listing_id).toBe(KNOWN_LISTING_ID);
     }
   });
 
@@ -113,7 +113,7 @@ describe('GET /reviews — List Reviews', () => {
     if (body.items.length > 0) {
       const item = body.items[0];
       expect(item).toHaveProperty('id');
-      expect(item).toHaveProperty('business_id');
+      expect(item).toHaveProperty('listing_id');
       expect(item).toHaveProperty('reviewer_name');
       expect(item).toHaveProperty('rating');
       expect(item).toHaveProperty('text');

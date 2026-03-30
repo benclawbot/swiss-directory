@@ -133,13 +133,13 @@ describe('GET /listings — List Listings', () => {
     }
   });
 
-  it('filter by invalid canton (BE) — returns 200 (BE is not valid Swiss canton)', async () => {
+  it('filter by invalid canton (XX) — returns 200 with empty or filtered results', async () => {
     const app = buildApp();
-    const res = await app.request('/listings?canton=BE');
+    const res = await app.request('/listings?canton=XX');
     expect(res.status).toBe(200);
     const body = await res.json();
     for (const item of body.items) {
-      expect(item.canton).not.toBe('BE');
+      expect(item.canton).not.toBe('XX');
     }
   });
 

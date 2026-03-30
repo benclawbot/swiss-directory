@@ -24,8 +24,8 @@ function buildApp(extraEnv: MockEnv = {}) {
   return withEnv(app, { useRealDb: true, ...extraEnv });
 }
 
-// Known listing ID from dev.db (first active listing)
-const KNOWN_LISTING_ID = 'a04586a6-5744-4276-bb2d-cdb2f0f73fb1';
+// Known listing ID from dev.db (has leads: 46a6591d...)
+const KNOWN_LISTING_ID = '46a6591d-4918-4c08-9955-cf90c51070e4';
 
 beforeEach(() => {
   resetSharedKV();

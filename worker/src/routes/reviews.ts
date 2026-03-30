@@ -25,7 +25,7 @@ app.get('/', async (c) => {
   const bindings: (string | number)[] = [];
 
   if (listing_id) {
-    conditions.push('business_id = ?');
+    conditions.push('listing_id = ?');
     bindings.push(listing_id);
   }
   if (rating) {
@@ -108,7 +108,7 @@ app.post('/', async (c) => {
   // Note: consent_records table does not exist in current schema; consent is validated above
   const result = await DB
     .prepare(`
-      INSERT INTO reviews (id, business_id, reviewer_name, rating, text, verified, created_at, updated_at)
+      INSERT INTO reviews (id, listing_id, reviewer_name, rating, text, verified, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?, 0, ?, ?)
     `)
     .bind(id, body.listing_id, cleanName, body.rating, cleanText, now, now)
