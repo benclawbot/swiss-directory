@@ -167,11 +167,11 @@ describe('POST /api/upload/url — Generate Presigned PUT URL', () => {
 
   it('returns 403 when listing_id provided but user does not own it', async () => {
     const app = buildApp();
-    // Use a real listing ID from dev.db but mock user doesn't own it
+    // Use a real active listing ID from dev.db (owner is not test-user-001)
     const res = await app.request('/api/upload/url', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ filename: 'photo.jpg', content_type: 'image/jpeg', listing_id: '01c3bfbb-199d-4609-a467-59b0c1dae9e2' }),
+      body: JSON.stringify({ filename: 'photo.jpg', content_type: 'image/jpeg', listing_id: '34c4331b-a657-498b-b068-6aac688b860d' }),
     });
     expect(res.status).toBe(403);
   });
