@@ -73,7 +73,24 @@
     "rights": "Tutti i diritti riservati.",
     "privacy": "Privacy",
     "terms": "CGV",
-    "impressum": "Note legali"
+    "impressum": "Note legali",
+    "about": "Chi siamo",
+    "contact": "Contatto"
+  },
+  "about": {
+    "title": "Chi siamo",
+    "mission_title": "La nostra missione",
+    "values_title": "I nostri valori",
+    "stats_title": "SwissTrades in numeri",
+    "team_title": "Il nostro team"
+  },
+  "contact": {
+    "title": "Contatto",
+    "success_title": "Messaggio inviato!",
+    "success_body": "Grazie per il tuo messaggio. Ti risponderemo entro 1–2 giorni lavorativi.",
+    "send": "Invia messaggio",
+    "sending": "Invio...",
+    "retry": "Riprova"
   },
   "auth": {
     "login_title": "Accedi",

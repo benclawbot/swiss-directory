@@ -37,9 +37,10 @@ export function Footer() {
           <div>
             <div className="text-label text-muted" style={{ marginBottom: '8px' }}>Rechtliches</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <span style={{ fontSize: '13px', color: 'var(--color-text-muted)', cursor: 'pointer' }}>{t('footer.privacy')}</span>
-              <span style={{ fontSize: '13px', color: 'var(--color-text-muted)', cursor: 'pointer' }}>{t('footer.terms')}</span>
-              <span style={{ fontSize: '13px', color: 'var(--color-text-muted)', cursor: 'pointer' }}>{t('footer.impressum')}</span>
+              <Link to="/privacy" style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>{t('footer.privacy')}</Link>
+              <Link to="/terms" style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>{t('footer.terms')}</Link>
+              <Link to="/about" style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>{t('footer.about')}</Link>
+              <Link to="/contact" style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>{t('footer.contact')}</Link>
             </div>
           </div>
         </div>

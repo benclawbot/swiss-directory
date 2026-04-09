@@ -5,6 +5,7 @@ import { I18nProvider } from './i18n/context';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
 import { Spinner } from './components/ui/Button';
+import { CookieBanner } from './components/ui/CookieBanner';
 import './styles/globals.css';
 
 const HomePage = lazy(() => import('./pages/HomePage').then(m => ({ default: m.HomePage })));
@@ -14,6 +15,10 @@ const PricingPage = lazy(() => import('./pages/PricingPage').then(m => ({ defaul
 const LoginPage = lazy(() => import('./pages/AuthPage').then(m => ({ default: m.LoginPage })));
 const RegisterPage = lazy(() => import('./pages/AuthPage').then(m => ({ default: m.RegisterPage })));
 const DashboardPage = lazy(() => import('./pages/DashboardPage').then(m => ({ default: m.DashboardPage })));
+const AboutPage = lazy(() => import('./pages/AboutPage').then(m => ({ default: m.AboutPage })));
+const ContactPage = lazy(() => import('./pages/ContactPage').then(m => ({ default: m.ContactPage })));
+const TermsPage = lazy(() => import('./pages/TermsPage').then(m => ({ default: m.TermsPage })));
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage').then(m => ({ default: m.PrivacyPage })));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -57,7 +62,12 @@ function App() {
                 <Route path="/auth/login" element={<LoginPage />} />
                 <Route path="/auth/register" element={<RegisterPage />} />
                 <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="/contact" element={<ContactPage />} />
+                <Route path="/terms" element={<TermsPage />} />
+                <Route path="/privacy" element={<PrivacyPage />} />
               </Routes>
+              <CookieBanner />
             </Suspense>
           </AppShell>
         </BrowserRouter>

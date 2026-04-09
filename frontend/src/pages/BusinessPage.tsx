@@ -1,4 +1,5 @@
 import { useParams, Link } from 'react-router-dom';
+import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Phone, Globe, Mail, MapPin, ChevronRight } from 'lucide-react';
 import DOMPurify from 'dompurify';
@@ -41,6 +42,35 @@ export function BusinessPage() {
     queryFn: () => api.searchListings({ trade_type: listing!.trade_type, canton: listing!.canton, page_size: 3 }),
     enabled: !!listing?.trade_type,
   });
+
+  // Set og:image meta tags for listing detail pages
+  useEffect(() => {
+    if (!listing) return;
+    const ogImage = listing.photos?.[0] || null;
+    if (ogImage) {
+      const existing = document.querySelector('meta[property="og:image"]');
+      if (existing) existing.setAttribute('content', ogImage);
+      else {
+        const meta = document.createElement('meta');
+        meta.setAttribute('property', 'og:image');
+        meta.setAttribute('content', ogImage);
+        document.head.appendChild(meta);
+      }
+      const existingTwitter = document.querySelector('meta[name="twitter:image"]');
+      if (existingTwitter) existingTwitter.setAttribute('content', ogImage);
+      else {
+        const meta = document.createElement('meta');
+        meta.setAttribute('name', 'twitter:image');
+        meta.setAttribute('content', ogImage);
+        document.head.appendChild(meta);
+      }
+    }
+    return () => {
+      document.querySelectorAll('meta[property="og:image"], meta[name="twitter:image"]').forEach(el => {
+        if (el.getAttribute('content')?.includes(ogImage)) el.remove();
+      });
+    };
+  }, [listing]);
 
   if (listingLoading) {
     return (

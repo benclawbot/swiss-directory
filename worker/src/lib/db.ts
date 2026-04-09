@@ -5,6 +5,7 @@ export type Bindings = {
   DB: D1Database;
   RATE_LIMIT?: KVNamespace;
   IMAGES?: R2Bucket;   // R2 bucket for photo uploads
+  LOGGING?: R2Bucket;  // R2 bucket for structured error logs
   STRIPE_WEBHOOK_SECRET?: string;
 };
 

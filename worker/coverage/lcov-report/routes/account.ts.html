@@ -307,22 +307,10 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">20x</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">20x</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -333,6 +321,10 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">20x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -348,17 +340,25 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">20x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -522,7 +522,7 @@ app.get('/data-export', jwtAuth(), async (c) =&gt; {
     const placeholders = listingIds.map(() =&gt; '?').join(',');
     reviews = (
       await DB
-        .prepare(`SELECT * FROM reviews WHERE business_id IN (${placeholders}) ORDER BY created_at DESC`)
+        .prepare(`SELECT * FROM reviews WHERE listing_id IN (${placeholders}) ORDER BY created_at DESC`)
         .bind(...listingIds)
         .all&lt;Record&lt;string, unknown&gt;&gt;()
     ).results ?? <span class="branch-1 cbranch-no" title="branch not covered" >[];</span>
@@ -534,7 +534,7 @@ app.get('/data-export', jwtAuth(), async (c) =&gt; {
     const placeholders = listingIds.map(() =&gt; '?').join(',');
     leads = (
       await DB
-        .prepare(`SELECT * FROM leads WHERE business_id IN (${placeholders}) ORDER BY created_at DESC`)
+        .prepare(`SELECT * FROM leads WHERE listing_id IN (${placeholders}) ORDER BY created_at DESC`)
         .bind(...listingIds)
         .all&lt;Record&lt;string, unknown&gt;&gt;()
     ).results ?? <span class="branch-1 cbranch-no" title="branch not covered" >[];</span>
@@ -594,7 +594,7 @@ app.get('/data-export', jwtAuth(), async (c) =&gt; {
 &nbsp;
     reviews: reviews.<span class="fstat-no" title="function not covered" >map((r</span>: Record&lt;string, unknown&gt;) =&gt; (<span class="cstat-no" title="statement not covered" >{</span>
       id: r.id,
-      listing_id: r.business_id,
+      listing_id: r.listing_id,
       reviewer_name: r.reviewer_name,
       reviewer_email: r.reviewer_email,
       rating: r.rating,
@@ -697,7 +697,7 @@ export default app;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-03-28T09:10:23.511Z
+                at 2026-03-30T12:06:50.506Z
             </div>
         <script src="../prettify.js"></script>
         <script>
