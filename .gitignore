@@ -7,3 +7,12 @@ dist/
 .wrangler/
 .dev.vars
 *.toml.ejected
+
+# Local SQLite/state artifacts
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.corrupted
+worker/quarantine/
