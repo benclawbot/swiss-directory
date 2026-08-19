@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/swiss-directory-banner.svg" alt="Swiss Directory" width="100%" />
+</p>
+
 # Swiss Directory
 
 Schweizer Handwerker-Verzeichnis — MVP in progress.
