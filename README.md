@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/swiss-directory-banner.svg" alt="Swiss Directory" width="100%" />
+  <img src="assets/project-house-research-hero.webp" alt="Swiss Directory" width="100%" />
 </p>
 
 # Swiss Directory
